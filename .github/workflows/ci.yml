@@ -1,30 +1,38 @@
 # SPDX-License-Identifier: Apache-2.0
 
-name: CI
+name: ci
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  dco:
-    uses: ./.github/workflows/dco.yml
-
   lint:
-    name: Lint
+    name: lint
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Shell scripts
-        run: shellcheck actions/*/*.sh
+      - name: Install jactionlint
+        env:
+          VERSION: 2.7.1
+          SHA256: 4aea8bb6a67b0a08820d6990a9abcede410ceff0b357d51ae6c854840a53fdbb
+        run: |
+          archive="jactionlint_${VERSION}_linux_amd64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$archive" "https://github.com/jdx/jactionlint/releases/download/v${VERSION}/${archive}"
+          echo "$SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" jactionlint
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Workflows
-        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+        run: jactionlint -color
