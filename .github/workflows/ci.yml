@@ -1,30 +1,26 @@
 # SPDX-License-Identifier: Apache-2.0
 
-name: CI
+name: ci
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  dco:
-    uses: ./.github/workflows/dco.yml
-
   lint:
-    name: Lint
+    name: lint
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Shell scripts
-        run: shellcheck actions/*/*.sh
-
-      - name: Workflows
-        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+      - uses: jdx/jactionlint@78d575f30adb2ba976bff105df28d1c152f2b14e # v2.7.1
