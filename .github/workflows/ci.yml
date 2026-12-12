@@ -23,16 +23,5 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install jactionlint
-        env:
-          VERSION: 2.7.1
-          SHA256: 4aea8bb6a67b0a08820d6990a9abcede410ceff0b357d51ae6c854840a53fdbb
-        run: |
-          archive="jactionlint_${VERSION}_linux_amd64.tar.gz"
-          curl -fsSLo "$RUNNER_TEMP/$archive" "https://github.com/jdx/jactionlint/releases/download/v${VERSION}/${archive}"
-          echo "$SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
-          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" jactionlint
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-
-      - name: Workflows
-        run: jactionlint --color
+      # Pinning the action pins jactionlint to the release it was published with.
+      - uses: jdx/jactionlint@78d575f30adb2ba976bff105df28d1c152f2b14e # v2.7.1
